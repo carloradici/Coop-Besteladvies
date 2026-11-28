@@ -206,7 +206,7 @@ function pinWijzigen() {
     if (e.target.closest && e.target.closest('[data-face]')) { if (faceCfg(mw.id) && !(await bevestig('Face ID uitzetten?', 'Daarna log je op dit toestel alleen nog in met je pincode.', 'Uitzetten', 'Annuleren'))) return; ov.remove(); return faceInstellen(); }
     if (e.target.dataset.pw === undefined) return;
     const o = $('#pw0').value.trim(), n = $('#pw1').value.trim(), msg = $('#pwM');
-    if (!/^\d{4}$/.test(n)) return msg.textContent = 'Een pincode bestaat uit 4 cijfers.'; if (pinZwak(n)) return msg.textContent = 'Deze pincode is te makkelijk te raden (zoals 1234 of 1111). Kies een andere.';
+    if (!/^\d{4}$/.test(n)) return msg.textContent = 'Een pincode bestaat uit 4 cijfers.'; if (pinZwak(n)) return msg.textContent = pinReden(n);
     if (n !== $('#pw2').value.trim()) return msg.textContent = 'De nieuwe pincodes zijn niet gelijk.';
     try { const ok = DEMO ? o === '1234' : await rpc('pin_wijzigen', { w: W, mid: mw.id, oud: o, nieuw: n }); if (!ok) return msg.textContent = 'De huidige pincode klopt niet.'; const lok = ls.get('cba-pin') || {}; lok[mw.id] = await pinHash2(mw.id, n); ls.set('cba-pin', lok); ov.remove(); toast('Pincode gewijzigd'); }
     catch (x) { msg.textContent = 'Lukt nu niet: ' + x.message; }
@@ -286,7 +286,7 @@ function renderAppInst() {
   <div class="it"><span><b>Verkooptabel altijd tonen</b><br><span class="small">Anders zie je die pas na een tik op "▾ Meer" bij een artikel</span></span><input type="checkbox" class="schak" data-pb="details" ${p.details ? 'checked' : ''}></div>
   <div class="it"><span><b>Eenvoudige modus</b><br><span class="small">Minder informatie en grotere knoppen</span></span><input type="checkbox" class="schak" data-pb="eenvoudig" ${p.eenvoudig ? 'checked' : ''}></div>
   <div class="it"><span><b>Geluid bij scannen</b><br><span class="small">Zachte tik bij gevonden, lage toon bij onbekend</span></span><input type="checkbox" class="schak" id="pGel" ${p.stil ? '' : 'checked'}></div>
-  <div class="it"><span><b>Updates tonen</b><br><span class="small">${updTonen() ? 'Je ziet een balk als er een nieuwe versie klaarstaat, en na het bijwerken wat er nieuw is' : 'Uit: de app werkt zichzelf stil bij als hij op de achtergrond staat'}</span></span><input type="checkbox" class="schak" id="pUpd" ${updTonen() ? 'checked' : ''}></div></div></div>
+  ${rol === 'admin' ? `<div class="it"><span><b>Updates tonen</b><br><span class="small">${updTonen() ? 'Je ziet een balk als er een nieuwe versie klaarstaat, en na het bijwerken wat er nieuw is' : 'Uit: de app werkt zichzelf stil bij als hij op de achtergrond staat'}</span></span><input type="checkbox" class="schak" id="pUpd" ${updTonen() ? 'checked' : ''}></div>` : ''}</div></div>
   <div class="blk"><h2>Startpagina</h2><select id="pStart" style="width:100%">${starts.map(s => `<option value="${s[0]}" ${(p.start || 'waar') === s[0] ? 'selected' : ''}>${s[1]}</option>`).join('')}</select><p class="small">Deze instellingen gelden alleen voor jou (${esc(mijnNaam())}) en werken op elk toestel waar je inlogt.</p></div>
   <div class="blk"><h2>Pincode opnieuw vragen</h2><div class="segment licht">${[[1, '1 min'], [10, '10 min'], [60, '1 uur'], [0, 'Bij opstarten']].map(o => `<button class="${slotMin() === o[0] ? 'aan' : ''}" data-slot="${o[0]}">${o[1]}</button>`).join('')}</div><p class="small">Na zo lang buiten beeld vraagt de app je pincode opnieuw. Geldt alleen voor deze telefoon. Na 12 uur moet je altijd opnieuw inloggen.</p></div>`;
   v.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { ls.set('cba-slot', +b.dataset.slot); render(true); });
@@ -463,7 +463,7 @@ function tour(i = 0) {
 
 /* ---------- updates (2.07: zoals Brood Opzet) ---------- */
 // Bij elke nieuwe versie bijwerken: wat er nieuw is, kort en in gewone taal
-const NIEUWS = [['🔐', 'Nog beter beveiligd', 'Een nieuwe medewerker kiest zijn eerste pincode met een startcode van de beheerder (Meer → Medewerkers → 🔑 Startcode maken).'],
+const NIEUWS = [['🔔', 'Updates alleen voor de beheerder', 'De melding en balk voor een nieuwe versie zie alleen jij; medewerkers werken stil bij.'], ['🔢', 'Pincode iets minder streng', 'Alleen 4 dezelfde cijfers of cijfers op een rij (zoals 1234) mogen niet meer.'], ['🔐', 'Nog beter beveiligd', 'Een nieuwe medewerker kiest zijn eerste pincode met een startcode van de beheerder (Meer → Medewerkers → 🔑 Startcode maken).'],
   ['🔢', 'Geen makkelijke pincodes meer', 'Pincodes zoals 1234, 1111 of een jaartal worden geweigerd. Heb je zo\'n pincode, dan vraagt de app je een nieuwe te kiezen.'],
   ['🙂', 'Face ID opnieuw aanzetten', 'Face ID wordt nu echt door de server gecontroleerd. Zet het één keer opnieuw aan via Meer → Pincode en Face ID.'],
   ['🛡️', 'Sterker slot op de app', 'Ingesloten code in bestanden, pdf\'s of Excel kan niets meer uitvoeren, en uitloggen sluit ook op de server af.'],
@@ -474,7 +474,7 @@ const NIEUWS = [['🔐', 'Nog beter beveiligd', 'Een nieuwe medewerker kiest zij
   ['🔑', 'Koppelcode alleen voor de beheerder', 'De koppelcode en de Brood Opzet-koppeling zijn niet meer zichtbaar voor medewerkers.'],
   ['🔢', 'Pincode beter beschermd', 'Na herhaald foute pincodes duurt de wachttijd steeds langer. Je kunt alleen je eigen pincode wijzigen.']];
 let nieuweVersie = null;
-const updTonen = () => (S.pref || {}).upd ?? rol === 'admin';
+const updTonen = () => rol === 'admin' && ((S.pref || {}).upd ?? true); // 2.30: alleen beheerder; medewerkers werken stil bij
 async function zoekUpdate(stil, forceer) {
   if (DEMO) { if (!stil) toast(`✓ Je hebt de nieuwste versie (${VERSIE})`); return; }
   if (!navigator.onLine) { if (!stil) toast('Geen internet – probeer het straks nog eens'); return; }

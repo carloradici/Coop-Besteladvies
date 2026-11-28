@@ -43,7 +43,8 @@ export async function verwerk({ sb, webpush, body, token, nu = new Date(), haal 
   const updateCheck = async () => {
     const r = await haal('https://carloradici.github.io/Coop-Besteladvies/version.json?t=' + nu.getTime(), { cache: 'no-store' }); if (!r.ok) return null;
     const v = String((await r.json()).versie || ''); if (!/^\d+\.\d+$/.test(v) || !(await eenmalig('update-' + v))) return null;
-    await stuur((abos || []).filter(a => wil(a, 'update')), { titel: '📲 Nieuwe versie', tekst: `Versie ${v} staat klaar · tik om bij te werken`, tag: 'update', url: './?update=1' }); return v;
+    const { data: bh } = await sb.from('medewerkers').select('id').eq('rol', 'beheerder'); const bs = new Set((bh || []).map(m => m.id)); // 2.30: alleen beheerders
+    await stuur((abos || []).filter(a => bs.has(a.wie) && wil(a, 'update')), { titel: '📲 Nieuwe versie', tekst: `Versie ${v} staat klaar · tik om bij te werken`, tag: 'update', url: './?update=1' }); return v;
   };
   if (soort === 'update') { const v = await updateCheck(); return { status: 200, versie: FUNCTIE_VERSIE, app: v, ...verstuurd }; }
   const sessieMw = async () => {

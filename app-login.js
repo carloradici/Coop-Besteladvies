@@ -64,7 +64,8 @@ function kiesWinkel() {
 async function pinHash2(id, pin, zout) { const z = zout || [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''), k = await crypto.subtle.importKey('raw', new TextEncoder().encode(id + ':' + pin), 'PBKDF2', false, ['deriveBits']);
   const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(z), iterations: 200000, hash: 'SHA-256' }, k, 256); return 'p2:' + z + ':' + [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 const pinCheck = async (h, id, pin) => !!h && (h.startsWith('p2:') ? h === await pinHash2(id, pin, h.split(':')[1]) : h === await pinHash(id, pin));
-const pinZwak = p => /^(\d)\1{3}$|^(\d\d)\2$|^(\d)\3(\d)\4$|^(19|20)\d\d$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p) || ['2580', '0852', '1004', '6969', '1313', '2468', '1357', '1212'].includes(p); // 2.29
+const pinZwak = p => /^(\d)\1{3}$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p); // 2.30: milder, alleen 4 dezelfde of op een rij
+const pinReden = p => (/^(\d)\1{3}$/.test(p) ? '4 dezelfde cijfers' : 'Cijfers op een rij') + ' is te makkelijk te raden. Kies een andere pincode.';
 async function pinHash(id, pin) { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id + ':' + pin)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return id + ':' + pin; } }
 /* ---------- inloggen: naam + pincode, elke keer bij openen ---------- */
 function berekenEigenaar() { if (!WINKEL || WINKEL.rol !== 'beheer' || !mw) return false; if (DEMO) return mw.id === 'd1'; const em = ls.get('cba-emw:' + W); return !!(isMail() && em && em.id === mw.id); }
@@ -140,7 +141,7 @@ function tekenInlog() {
 function pinFout(t) { IN.pin = ''; IN.msg = t; tekenInlog(); const d = $('#iDots'); if (d) d.classList.add('fout'); }
 async function probeerPin(g) {
   const p = IN.pin;
-  if (!g.heeft_pin && !IN.eerste) { if (pinZwak(p)) return pinFout('Deze pincode is te makkelijk te raden (zoals 1234 of 1111). Kies een andere.'); IN.eerste = p; IN.pin = ''; IN.msg = ''; return tekenInlog(); }
+  if (!g.heeft_pin && !IN.eerste) { if (pinZwak(p)) return pinFout(pinReden(p)); IN.eerste = p; IN.pin = ''; IN.msg = ''; return tekenInlog(); }
   if (!g.heeft_pin && IN.eerste !== p) { IN.eerste = null; return pinFout('De twee pincodes zijn niet gelijk. Kies opnieuw.'); }
   const bt = Math.max(IN.blokTot, ls.get('cba-pinblok') || 0); if (Date.now() < bt) return pinFout(`Te vaak fout. Probeer het over ${Math.ceil((bt - Date.now()) / 1000)} seconden opnieuw.`);
   IN.msg = 'Bezig…'; const m = $('#iM'); if (m) m.textContent = IN.msg;
@@ -155,7 +156,7 @@ async function probeerPin(g) {
       ok = !!r.ok;
       if (r.wacht) { IN.blokTot = Date.now() + r.wacht * 1000; return pinFout(`5 keer fout. Wacht ${r.wacht} seconden.`); }
       if (r.start) { IN.start = ''; IN.eerste = null; return pinFout(r.wacht ? `Te vaak fout. Wacht ${r.wacht} seconden.` : 'Startcode klopt niet of is verlopen. Vraag de beheerder om een nieuwe.'); }
-      if (r.zwak && !r.ok) { IN.eerste = null; return pinFout('Deze pincode is te makkelijk te raden. Kies een andere.'); }
+      if (r.zwak && !r.ok) { IN.eerste = null; return pinFout('Te makkelijk te raden (4 dezelfde cijfers of cijfers op een rij). Kies een andere.'); }
       if (r.mail) { IN.eerste = null; return pinFout('Deze pincode stel je eenmalig in op je eigen telefoon (inloggen met e-mail).'); }
       if (!ok) { IN.eerste = null; return pinFout(r.fout ? `Pincode klopt niet (${r.fout} van 5).` : 'Pincode klopt niet.'); }
     } else {
