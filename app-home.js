@@ -463,7 +463,7 @@ function tour(i = 0) {
 
 /* ---------- updates (2.07: zoals Brood Opzet) ---------- */
 // Bij elke nieuwe versie bijwerken: wat er nieuw is, kort en in gewone taal
-const NIEUWS = [['🔔', 'Updates alleen voor de beheerder', 'De melding en balk voor een nieuwe versie zie alleen jij; medewerkers werken stil bij.'], ['🔢', 'Pincode iets minder streng', 'Alleen 4 dezelfde cijfers of cijfers op een rij (zoals 1234) mogen niet meer.'], ['🔐', 'Nog beter beveiligd', 'Een nieuwe medewerker kiest zijn eerste pincode met een startcode van de beheerder (Meer → Medewerkers → 🔑 Startcode maken).'],
+const NIEUWS = [['📤', 'Retourbonnen naar Coop Winkelapp', 'Bij Retour maak je met 📤 Naar Coop Winkelapp één bestand met al je bonnen en scans; dat lees je in de Winkelapp in.'], ['🔔', 'Updates alleen voor de beheerder', 'De melding en balk voor een nieuwe versie zie alleen jij; medewerkers werken stil bij.'], ['🔢', 'Pincode iets minder streng', 'Alleen 4 dezelfde cijfers of cijfers op een rij (zoals 1234) mogen niet meer.'], ['🔐', 'Nog beter beveiligd', 'Een nieuwe medewerker kiest zijn eerste pincode met een startcode van de beheerder (Meer → Medewerkers → 🔑 Startcode maken).'],
   ['🔢', 'Geen makkelijke pincodes meer', 'Pincodes zoals 1234, 1111 of een jaartal worden geweigerd. Heb je zo\'n pincode, dan vraagt de app je een nieuwe te kiezen.'],
   ['🙂', 'Face ID opnieuw aanzetten', 'Face ID wordt nu echt door de server gecontroleerd. Zet het één keer opnieuw aan via Meer → Pincode en Face ID.'],
   ['🛡️', 'Sterker slot op de app', 'Ingesloten code in bestanden, pdf\'s of Excel kan niets meer uitvoeren, en uitloggen sluit ook op de server af.'],

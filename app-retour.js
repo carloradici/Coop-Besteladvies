@@ -121,6 +121,8 @@ function rbBewaar() { ls.set('cba-retour', RB); write('voorkeuren', [{ wie: 'ret
 
 async function renderRetour() {
   const v = $('#view'); if (!RB) { v.innerHTML = '<div class="empty">Laden…</div>'; await rbLaad(); if (ui.tab !== 'retour') return; }
+  if (RB.over) { v.innerHTML = `<div class="blk"><h2>Retour staat nu in Coop Winkelapp</h2><p class="small">Overgezet op ${C.fmtDag(RB.over)}. Werk verder in Coop Winkelapp › Bestellen › Retourbonnen Van Tol.</p><button class="btn" id="rbNaar" style="width:100%;margin:6px 0">📤 Bestand opnieuw maken</button><button class="btn sec" id="rbHier" style="width:100%">Toch hier verder werken</button></div>`;
+    $('#rbNaar').onclick = rbNaarWinkelapp; $('#rbHier').onclick = () => { delete RB.over; rbBewaar(); renderRetour(); }; return; }
   if (ui.rbEdit) return rbForm(v);
   if (!rbOpschonen.ok) { rbOpschonen.ok = 1; await rbOpschonen(); if (ui.tab !== 'retour' || ui.rbEdit) return; }
   if (!rbLaad.bo && boInst().url && boInst().code) { rbLaad.bo = 1; boHaal(true).then(() => ui.tab === 'retour' && !ui.rbEdit && renderRetour()).catch(() => { }); }
@@ -142,7 +144,7 @@ async function renderRetour() {
     <div class="blk"><h2>Retour · ${B.length} bonnen</h2><div class="rbtot">${RB_V.filter(([k]) => tot[k]).map(([k, t]) => `<div><b>${C.fmt(tot[k])}</b><small>${t}</small></div>`).join('') || '<p class="small">Nog geen bonnen.</p>'}</div>${nScan ? `<p class="small${nWolk < nScan && rbWolkSync.fout ? ' rood' : ''}">☁️ ${nWolk === nScan ? `Alle ${nScan} scans staan veilig in de opslag` : `${nWolk} van ${nScan} scans veilig opgeslagen${rbWolkSync.fout ? ' · opslaan lukt niet: doe eerst de Supabase-stap (opslag "retour")' : ' · bezig…'}`}</p>` : ''}</div>
     ${rbBezig ? `<div class="blk rbvg"><b>${rbBezig.ws ? 'Weekstaten' : 'Scans'} inlezen…</b><div class="gmbalk"><i id="rbVgB" style="width:${Math.round(rbBezig.n / Math.max(1, rbBezig.tot) * 100)}%"></i></div><p class="small" id="rbVgT">${rbVgTekst()}</p></div>` : rbRij.length ? `<button class="btn" id="rbVerder" style="width:100%;margin-bottom:10px">✏️ Controleer bonnen (${rbTel.n ? 'nog ' : ''}${rbRij.length})</button>` : ''}
     <div class="rbknop"><label class="btn">📄 Scans uploaden<input type="file" id="rbUp" multiple accept=".pdf,image/*" class="hide"></label><label class="btn sec">🧾 Weekstaten<input type="file" id="rbWs" multiple accept=".pdf" class="hide"></label></div>
-    <div class="rbknop"><button class="btn sec" id="rbNieuw">+ Zonder scan</button><label class="btn sec">Excel importeren<input type="file" id="rbImp" accept=".xlsx,.xls" class="hide"></label>${geld ? '<button class="btn sec" id="rbExp">Excel maken</button>' : ''}</div>
+    <div class="rbknop"><button class="btn sec" id="rbNieuw">+ Zonder scan</button><label class="btn sec">Excel importeren<input type="file" id="rbImp" accept=".xlsx,.xls" class="hide"></label>${geld ? '<button class="btn sec" id="rbExp">Excel maken</button>' : ''}</div>${geld ? '<button class="btn sec" id="rbNaar" style="width:100%;margin-bottom:10px">📤 Naar Coop Winkelapp</button>' : ''}
     <div class="blk">${B.length ? `<input type="search" id="rbQ" placeholder="🔍 Bonnummer, retourbon of weekstaat" value="${esc(ui.rbZoek || '')}" style="width:100%"><div id="rbL">${rbBalk(B, ST)}${rbLijst(B, ST, gekop)}</div>` : '<p class="small">Upload je scans of importeer je Excel.</p>'}</div>`;
   if ($('#rbMi')) $('#rbMi').ontoggle = e => e.target.open ? localStorage.setItem('cba-rbmist', 1) : localStorage.removeItem('cba-rbmist');
   if ($('#rbQ')) { const L = () => { $('#rbL').innerHTML = rbBalk(B, ST) + rbLijst(B, ST, gekop); rbKlik(); }; $('#rbQ').oninput = e => { ui.rbZoek = e.target.value; L(); };
@@ -152,7 +154,7 @@ async function renderRetour() {
   $('#rbImp').onchange = e => rbImport(e.target.files[0]);
   v.querySelectorAll('[data-pz]').forEach(x => x.onclick = () => { const [k, p, d] = x.dataset.pz.split('|'); RB.prijs = RB.prijs || {}; RB.prijs[k] = (RB.prijs[k] || []).filter(y => y[0] !== d).concat([[d, +p]]).sort((a, b) => a[0].localeCompare(b[0])); rbBewaar(); toast('✓ Nieuwe prijs overgenomen'); renderRetour(); });
   v.querySelectorAll('[data-pn]').forEach(x => x.onclick = () => { (RB.prijsNee = RB.prijsNee || []).push(x.dataset.pn); rbBewaar(); renderRetour(); });
-  if ($('#rbExp')) $('#rbExp').onclick = rbExport; if ($('#rbVs')) $('#rbVs').onclick = rbVoorstelSheet; if ($('#rbClaim')) $('#rbClaim').onclick = rbClaim; if ($('#rbKar')) $('#rbKar').onclick = () => { ui.karT = null; ga('karren'); };
+  if ($('#rbNaar')) $('#rbNaar').onclick = rbNaarWinkelapp; if ($('#rbExp')) $('#rbExp').onclick = rbExport; if ($('#rbVs')) $('#rbVs').onclick = rbVoorstelSheet; if ($('#rbClaim')) $('#rbClaim').onclick = rbClaim; if ($('#rbKar')) $('#rbKar').onclick = () => { ui.karT = null; ga('karren'); };
   if (!rbWolkSync.ok) { rbWolkSync.ok = 1; setTimeout(rbWolkSync, 2500); }
   $('#rbNieuw').onclick = () => { ui.rbEdit = { b: {}, i: -1 }; renderRetour(); };
   if ($('#rbVerder')) $('#rbVerder').onclick = () => { ui.rbEdit = Object.assign({ i: -1 }, rbRij[0], { rij: 1 }); renderRetour(); };
@@ -313,6 +315,13 @@ async function rbExport() {
   window.__rbExport = aoa.length - 1;
 }
 
+/* 2.31: alles naar Coop Winkelapp: één bestand met bonnen en scans, via Delen of Bestanden (geen openbare link) */
+async function rbNaarWinkelapp() { const k = $('#rbNaar'); if (k) { k.disabled = true; k.textContent = 'Bestand maken…'; } const scans = {}, ws = {};
+  try { for (const b of RB.bonnen) if (b.scan && b.nr) { const x = await rbScan(b.nr); if (x) scans[b.nr] = x; } for (const n of Object.keys(RB.ws || {})) { const x = await iget('rbws:' + n); if (x) ws[n] = x; }
+    const f = new File([JSON.stringify({ soort: 'cba-retour', t: Date.now(), RB, scans, ws })], `retourbonnen naar winkelapp ${C.today()}.json`, { type: 'application/json' }), klaar = () => { RB.over = C.today(); rbBewaar(); toast(`📤 ${RB.bonnen.length} bonnen en ${Object.keys(scans).length} scans in het bestand`); renderRetour(); };
+    window.__rbNaar = f; if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: f.name }); klaar(); } catch (e) { if (e.name !== 'AbortError') toast('Delen lukte niet: ' + e.message); else renderRetour(); } return; }
+    const u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); klaar();
+  } catch (e) { toast('Bestand maken mislukt: ' + e.message, 6000); renderRetour(); } }
 /* 2.13: claimrapport voor Van Tol: pdf op de iPhone gemaakt en gedeeld (geen publieke link) */
 async function rbClaim() {
   const B = RB.bonnen, A = B.map(b => [b, rbStatus(b)]).filter(([, s]) => rbFout(s) && s.v > 0.005), L = A.filter(([b]) => b.vt), nw = L.filter(([b]) => !b.cl), od = L.filter(([b]) => b.cl), nk = A.length - L.length, som = l => l.reduce((t, [, s]) => t + s.v, 0);
