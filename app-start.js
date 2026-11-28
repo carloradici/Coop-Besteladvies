@@ -3,7 +3,7 @@
   if ('serviceWorker' in navigator && !DEMO && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
   if (INAPP) { // 2.32: knop naar de delen van Coop Winkelapp; andere persoon in de Winkelapp = hier eerst uitloggen
     const r = $('.kopRij .ruimte'); if (r) r.insertAdjacentHTML('beforebegin', '<button class="wiebtn" id="deelB" style="margin-left:8px">⇄ Bestellen</button>'); $('#deelB').onclick = () => naarWA('deelkies');
-    let wie = null; try { wie = parent.waWie(); } catch (e) { } const oud = ls.get('cba-wa-wie'); ls.set('cba-wa-wie', wie);
+    const wie = waNu('waWie'), oud = ls.get('cba-wa-wie'); ls.set('cba-wa-wie', wie);
     if (oud && wie !== oud && sess) return logout(true); }
   if (DEMO) return showLogin();
   if (sess) start(); else showLogin();

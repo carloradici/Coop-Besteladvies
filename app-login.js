@@ -182,7 +182,7 @@ async function faceLogin(auto) {
 }
 function ingelogd(g) {
   ls.set('cba-laatste:' + W, g.id); IN.msg = ''; IN.eerste = null; IN.pin = '';
-  mw = { id: g.id, naam: g.naam }; ls.set('cba-mw', mw); OPEN = true; VERS_IN = false;
+  mw = { id: g.id, naam: g.naam }; ls.set('cba-mw', mw); OPEN = true; VERS_IN = false; if (INAPP) ls.set('cba-wa-mw', { wa: waNu('waWie'), mw: g.id, t: Date.now() }); // 2.33: in de Winkelapp geen tweede slot
   eigenaar = berekenEigenaar(); rol = eigenaar ? 'admin' : 'winkel';
   if (!DEMO) return start();
   S.pref = Object.assign({}, (ls.get('cba-pref-' + wieSleutel()) || {})); pasPrefToe();
@@ -210,7 +210,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { verborgen = Date.now(); return; }
   const lang = verborgen && slotMin() && Date.now() - verborgen > slotMin() * 60000; verborgen = 0;
   if (kiestBestand || buitenApp > 0 || scanStop) { kiestBestand = false; return; }
-  if (lang && OPEN && !OEFEN) inlogScherm();
+  if (lang && OPEN && !OEFEN && !INAPP) inlogScherm();
 });
 function startDemo(r) {
   const d = window.DEMO_DATA;
@@ -223,8 +223,10 @@ function startDemo(r) {
 }
 async function start() {
   if (!OPEN) updOpen();
+  if (!OPEN && INAPP) { const k = ls.get('cba-wa-mw') || {}, m = ls.get('cba-mw'); if (m && k.mw === m.id && k.wa && k.wa === waNu('waWie') && Date.now() - k.t < 11 * 36e5) { mw = m; OPEN = true; } } // 2.33: de Winkelapp heeft je al bevestigd; de serversessie loopt 12 uur
   if (!OPEN) return inlogScherm();
   shell();
+  if (INAPP && !DEMO) pushOpslaan().catch(() => { }); // 2.33: meldingen via Coop Winkelapp
   const had = await loadCache();
   eigenaar = berekenEigenaar(); rol = eigenaar ? 'admin' : 'winkel';
   S.pref = ls.get('cba-pref-' + wieSleutel()) || S.pref || {}; pasPrefToe();

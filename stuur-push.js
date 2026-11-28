@@ -30,6 +30,9 @@ export async function verwerk({ sb, webpush, body, token, nu = new Date(), haal 
   if (dbFout) return { status: 500, fout: 'Database niet bereikbaar' };
   const verstuurd = { n: 0, weg: 0 };
   const stuur = async (lijst, bericht) => {
+    const wa = {}; for (const a of lijst) { const m = /^wa:([\w-]{1,64}):([\w-]{1,64})$/.exec(String(a.endpoint || '')); if (m) (wa[m[1]] = wa[m[1]] || new Set()).add(m[2]); }
+    const sl = (globalThis.Deno && Deno.env.get('BA_SLEUTEL')) || ''; // 2.33: Besteladvies in Coop Winkelapp: de Winkelapp-server stuurt de melding door
+    if (sl && bericht.tag !== 'update') for (const [w, u] of Object.entries(wa)) try { const r = await haal('https://dmvutkvpnoeenybznskz.supabase.co/functions/v1/stuur-push', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-ba-sleutel': sl }, body: JSON.stringify({ soort: 'ba', w, uids: [...u], bericht }) }); const j = await r.json().catch(() => ({})); verstuurd.n += j.verstuurd || 0; } catch (e) { }
     for (const a of lijst) { if (!PUSH_OK.test(String(a.endpoint || '')) || !a.sub || a.sub.endpoint !== a.endpoint) continue; // 2.29: alleen echte push-diensten
       try { await webpush.sendNotification(a.sub, JSON.stringify(bericht)); verstuurd.n++; }
       catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) { await sb.from('push_abos').delete().eq('endpoint', a.endpoint); verstuurd.weg++; } }
@@ -43,7 +46,7 @@ export async function verwerk({ sb, webpush, body, token, nu = new Date(), haal 
   const updateCheck = async () => {
     const r = await haal('https://carloradici.github.io/Coop-Besteladvies/version.json?t=' + nu.getTime(), { cache: 'no-store' }); if (!r.ok) return null;
     const v = String((await r.json()).versie || ''); if (!/^\d+\.\d+$/.test(v) || !(await eenmalig('update-' + v))) return null;
-    const { data: bh } = await sb.from('medewerkers').select('id').eq('rol', 'beheerder'); const bs = new Set((bh || []).map(m => m.id)); // 2.30: alleen beheerders
+    const { data: bh } = await sb.from('medewerkers').select('id,email').eq('rol', 'beheerder'); const bs = new Set((bh || []).flatMap(m => ['mw:' + m.id].concat(m.email ? ['mail:' + m.email] : []))); // 2.30: alleen beheerders (2.33: wie = mw:<id> of mail:<e-mail>)
     await stuur((abos || []).filter(a => bs.has(a.wie) && wil(a, 'update')), { titel: '📲 Nieuwe versie', tekst: `Versie ${v} staat klaar · tik om bij te werken`, tag: 'update', url: './?update=1' }); return v;
   };
   if (soort === 'update') { const v = await updateCheck(); return { status: 200, versie: FUNCTIE_VERSIE, app: v, ...verstuurd }; }

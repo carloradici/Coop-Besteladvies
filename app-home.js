@@ -463,7 +463,7 @@ function tour(i = 0) {
 
 /* ---------- updates (2.07: zoals Brood Opzet) ---------- */
 // Bij elke nieuwe versie bijwerken: wat er nieuw is, kort en in gewone taal
-const NIEUWS = [['🛒', 'Besteladvies in Coop Winkelapp', 'Besteladvies werkt nu ook als deel Bestellen in Coop Winkelapp, met dezelfde gegevens.'], ['📤', 'Retourbonnen naar Coop Winkelapp', 'Bij Retour maak je met 📤 Naar Coop Winkelapp één bestand met al je bonnen en scans; dat lees je in de Winkelapp in.'], ['🔔', 'Updates alleen voor de beheerder', 'De melding en balk voor een nieuwe versie zie alleen jij; medewerkers werken stil bij.'], ['🔢', 'Pincode iets minder streng', 'Alleen 4 dezelfde cijfers of cijfers op een rij (zoals 1234) mogen niet meer.'], ['🔐', 'Nog beter beveiligd', 'Een nieuwe medewerker kiest zijn eerste pincode met een startcode van de beheerder (Meer → Medewerkers → 🔑 Startcode maken).'],
+const NIEUWS = [['🔓', 'Bestellen zonder tweede slot', 'In Coop Winkelapp opent Bestellen zonder aparte pincode; je bent daar al ingelogd.'], ['🔔', 'Meldingen via de Winkelapp', 'Meldingen van Bestellen komen binnen via Coop Winkelapp.'], ['🛒', 'Besteladvies in Coop Winkelapp', 'Besteladvies werkt nu ook als deel Bestellen in Coop Winkelapp, met dezelfde gegevens.'], ['📤', 'Retourbonnen naar Coop Winkelapp', 'Bij Retour maak je met 📤 Naar Coop Winkelapp één bestand met al je bonnen en scans; dat lees je in de Winkelapp in.'], ['🔔', 'Updates alleen voor de beheerder', 'De melding en balk voor een nieuwe versie zie alleen jij; medewerkers werken stil bij.'], ['🔢', 'Pincode iets minder streng', 'Alleen 4 dezelfde cijfers of cijfers op een rij (zoals 1234) mogen niet meer.'], ['🔐', 'Nog beter beveiligd', 'Een nieuwe medewerker kiest zijn eerste pincode met een startcode van de beheerder (Meer → Medewerkers → 🔑 Startcode maken).'],
   ['🔢', 'Geen makkelijke pincodes meer', 'Pincodes zoals 1234, 1111 of een jaartal worden geweigerd. Heb je zo\'n pincode, dan vraagt de app je een nieuwe te kiezen.'],
   ['🙂', 'Face ID opnieuw aanzetten', 'Face ID wordt nu echt door de server gecontroleerd. Zet het één keer opnieuw aan via Meer → Pincode en Face ID.'],
   ['🛡️', 'Sterker slot op de app', 'Ingesloten code in bestanden, pdf\'s of Excel kan niets meer uitvoeren, en uitloggen sluit ook op de server af.'],
@@ -517,10 +517,12 @@ if (!DEMO && 'serviceWorker' in navigator) navigator.serviceWorker.addEventListe
 const SOORTEN = BESTEL_OD.filter(o => o !== 'gm').map(o => ['bestel_' + o, 'Besteldag ' + odNaam(o), `Op de besteldag een herinnering om ${odNaam(o)} te bestellen`, 'o_' + o]).concat([['update', 'Nieuwe versie van de app', 'Tik op de melding en de app werkt zichzelf bij'], ['boek', 'Nieuw bestelboek', 'Wat er nieuw is en wat uit het assortiment gaat'], ['export', 'Dag-export ontbreekt', 'Als de verkoop van gisteren nog niet is geüpload', 'upload'], ['inout', 'In/out bijna op', 'Als een in/out-artikel te vroeg op dreigt te raken', 'inout'], ['deadline', 'Besteldeadline', 'Een half uur voor de deadline als er nog iets open staat', 'afvinken'], ['week', 'Weekoverzicht', 'Elke maandag een samenvatting van vorige week'], ['taak', 'Taken en berichten', 'Als iemand je een taak of bericht stuurt'], ['pcstil', 'Pc stuurt niets', 'Als er 24 uur geen dag-export binnenkomt', 'upload'], ['auto', 'Automatische upload', 'Als de dag-export vanzelf is binnengekomen (alleen beheerders)', 'x_beheer'], ['folder', 'Nieuwe folderplanning', 'Als de folderplanning van een nieuwe week online staat', 'o_kw']]);
 function pushStatus() {
   if (DEMO) return 'demo';
+  if (INAPP) return 'granted'; // 2.33: meldingen lopen via Coop Winkelapp
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'niet';
   return Notification.permission;
 }
 async function pushAbo() {
+  if (INAPP) { const w = waNu('waWinkel'), u = waNu('waWie'); if (!w || !u) throw new Error('Niet ingelogd in de Winkelapp'); const ep = `wa:${w}:${u}`; return { endpoint: ep }; }
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   if (!sub) { const b64 = VAPID_PUB.replace(/-/g, '+').replace(/_/g, '/'); const raw = atob(b64 + '='.repeat((4 - b64.length % 4) % 4)); sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0)) }); }
@@ -534,7 +536,7 @@ async function pushOpslaan(uit) {
 function renderMeldingen() {
   const v = $('#view'); const st = pushStatus(); const cur = ls.get('cba-push');
   const uit = (cur && cur.uit) || [];
-  let h = '<div class="blk"><h2>Pushmeldingen</h2>';
+  let h = '<div class="blk"><h2>Pushmeldingen</h2>' + (INAPP ? '<p class="small">Meldingen van Bestellen komen binnen via Coop Winkelapp. Krijg je niets? Zet meldingen aan in de Winkelapp bij Meer › Meldingen.</p>' : '');
   if (st === 'demo') h += '<p class="small">In de testversie werken meldingen niet. In de echte app zet je ze hier aan.</p>';
   else if (st === 'niet') h += '<p>Zet de app eerst op je beginscherm: Safari → Deel → <b>Zet op beginscherm</b>. Open de app daarna vanaf het beginscherm en kom hier terug.</p>';
   else if (st === 'denied') h += '<p>Meldingen zijn geblokkeerd. Zet ze aan via Instellingen → Meldingen → Besteladvies.</p>';
