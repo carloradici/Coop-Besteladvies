@@ -463,7 +463,7 @@ function tour(i = 0) {
 
 /* ---------- updates (2.07: zoals Brood Opzet) ---------- */
 // Bij elke nieuwe versie bijwerken: wat er nieuw is, kort en in gewone taal
-const NIEUWS = [['📤', 'Retourbonnen naar Coop Winkelapp', 'Bij Retour maak je met 📤 Naar Coop Winkelapp één bestand met al je bonnen en scans; dat lees je in de Winkelapp in.'], ['🔔', 'Updates alleen voor de beheerder', 'De melding en balk voor een nieuwe versie zie alleen jij; medewerkers werken stil bij.'], ['🔢', 'Pincode iets minder streng', 'Alleen 4 dezelfde cijfers of cijfers op een rij (zoals 1234) mogen niet meer.'], ['🔐', 'Nog beter beveiligd', 'Een nieuwe medewerker kiest zijn eerste pincode met een startcode van de beheerder (Meer → Medewerkers → 🔑 Startcode maken).'],
+const NIEUWS = [['🛒', 'Besteladvies in Coop Winkelapp', 'Besteladvies werkt nu ook als deel Bestellen in Coop Winkelapp, met dezelfde gegevens.'], ['📤', 'Retourbonnen naar Coop Winkelapp', 'Bij Retour maak je met 📤 Naar Coop Winkelapp één bestand met al je bonnen en scans; dat lees je in de Winkelapp in.'], ['🔔', 'Updates alleen voor de beheerder', 'De melding en balk voor een nieuwe versie zie alleen jij; medewerkers werken stil bij.'], ['🔢', 'Pincode iets minder streng', 'Alleen 4 dezelfde cijfers of cijfers op een rij (zoals 1234) mogen niet meer.'], ['🔐', 'Nog beter beveiligd', 'Een nieuwe medewerker kiest zijn eerste pincode met een startcode van de beheerder (Meer → Medewerkers → 🔑 Startcode maken).'],
   ['🔢', 'Geen makkelijke pincodes meer', 'Pincodes zoals 1234, 1111 of een jaartal worden geweigerd. Heb je zo\'n pincode, dan vraagt de app je een nieuwe te kiezen.'],
   ['🙂', 'Face ID opnieuw aanzetten', 'Face ID wordt nu echt door de server gecontroleerd. Zet het één keer opnieuw aan via Meer → Pincode en Face ID.'],
   ['🛡️', 'Sterker slot op de app', 'Ingesloten code in bestanden, pdf\'s of Excel kan niets meer uitvoeren, en uitloggen sluit ook op de server af.'],
@@ -474,7 +474,7 @@ const NIEUWS = [['📤', 'Retourbonnen naar Coop Winkelapp', 'Bij Retour maak je
   ['🔑', 'Koppelcode alleen voor de beheerder', 'De koppelcode en de Brood Opzet-koppeling zijn niet meer zichtbaar voor medewerkers.'],
   ['🔢', 'Pincode beter beschermd', 'Na herhaald foute pincodes duurt de wachttijd steeds langer. Je kunt alleen je eigen pincode wijzigen.']];
 let nieuweVersie = null;
-const updTonen = () => rol === 'admin' && ((S.pref || {}).upd ?? true); // 2.30: alleen beheerder; medewerkers werken stil bij
+const updTonen = () => rol === 'admin' && !INAPP && ((S.pref || {}).upd ?? true); // 2.30: alleen beheerder; medewerkers werken stil bij
 async function zoekUpdate(stil, forceer) {
   if (DEMO) { if (!stil) toast(`✓ Je hebt de nieuwste versie (${VERSIE})`); return; }
   if (!navigator.onLine) { if (!stil) toast('Geen internet – probeer het straks nog eens'); return; }

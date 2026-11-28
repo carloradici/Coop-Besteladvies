@@ -1,4 +1,6 @@
-const VERSIE = '2.31';
+const VERSIE = '2.32';
+/* 2.32: binnen Coop Winkelapp (deel Bestellen) draait de app in een frame van dezelfde site; naarWA stuurt een verzoek naar de Winkelapp */
+const INAPP = window.top !== window.self, naarWA = (wa, v) => { try { parent.postMessage({ wa, v }, location.origin); } catch (e) { } };
 const VAPID_PUB = 'BOChxPqkP4LeLJb1ALruz2OGohK0RhAU2neR_tluJxKv6A85Snt5-e6hhmMZKdGTddp0aXpxcer8vqLOiyWIHYU';
 const SB_URL = 'https://qgrexmttlceegavnkmkx.supabase.co';
 const SB_KEY = 'sb_publishable_X_oyYWBNmGl1_tMI-R3wnw_LAi45_me';

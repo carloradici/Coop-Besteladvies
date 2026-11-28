@@ -271,8 +271,13 @@ function meerItems() {
     ['geav', 'mGeb', '📈', 'Wat wordt gebruikt', 'Hoe vaak elk scherm geopend wordt', 'gebruik statistiek teller functies tellen', isBeheer(), () => ga('gebruik')],
     ['hulp', 'mOef', '🎓', OEFEN ? 'Stoppen met oefenen' : 'Oefenen', 'Alles uitproberen zonder dat er iets echt verandert', 'oefenen oefenronde proberen test leren', true, () => OEFEN ? stopOefenen() : startOefenen()]
   ];
+  if (INAPP) L.unshift(['snel', 'waDeel', '⇄', 'Ander deel kiezen', 'Brood of Kantoor in Coop Winkelapp', 'deel wisselen brood kantoor winkelapp', true, () => naarWA('deelkies')],
+    ['snel', 'waKar', '🛒', 'Karren tellen', 'Karren en planken tellen (Winkelapp)', 'karren tellen planken rolcontainers saldo van tol', true, () => naarWA('sub', 'dragers')],
+    ['snel', 'waRet', '🧾', 'Retourbonnen Van Tol', 'Scans, nakijken en claimen (Winkelapp)', 'retourbon retour karren kratten statiegeld van tol', isBeheer(), () => naarWA('sub', 'vtretour')],
+    ['snel', 'waCl', '☑️', 'Checklists Bestellen', 'De checklists van dit deel (Winkelapp)', 'checklist taken lijst afvinken', true, () => naarWA('tab', 'check')],
+    ['snel', 'waMeer', '📱', 'Meer van de Winkelapp', 'Chat, App-instellingen, uitleg', 'winkelapp chat instellingen', true, () => naarWA('tab', 'meer')]);
   const m = (S.inst || {}).menu || {};
-  return L.filter(x => x[6]).map((x, i) => { const o = m[x[1]] || (x[1] === 'pAct' && (m.pKop || m.pTaf)) || {}; return { g: o.g || x[0], id: x[1], ic: x[2], t: x[3], s: x[4], syn: x[5], go: x[7], o: o.o ?? i * 10 }; }).sort((a, b) => a.o - b.o);
+  return L.filter(x => x[6] && !(INAPP && ['mKar', 'mRet', 'mUpd'].includes(x[1]))).map((x, i) => { const o = m[x[1]] || (x[1] === 'pAct' && (m.pKop || m.pTaf)) || {}; return { g: o.g || x[0], id: x[1], ic: x[2], t: x[3], s: x[4], syn: x[5], go: x[7], o: o.o ?? i * 10 }; }).sort((a, b) => a.o - b.o);
 }
 function renderMeer() {
   const v = $('#view'); const items = meerItems(); const q = ui.meerQ || '', pr = S.pref || {}, mo = pr.meerOpen || {};
