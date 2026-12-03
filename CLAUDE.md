@@ -1,5 +1,7 @@
 # Coop Besteladvies – afspraken voor Claude
 
+**VERHUISD (2.35, 3-12-2026):** de app zit nu in de Coop Winkelapp (repo Broodkarren, map `bestellen/`). index.html = verhuispagina naar winkelapp.coopvogelenzang.nl/?deel=bestellen, sw.js ruimt de oude service worker op. Deze repo wordt gearchiveerd/verwijderd; niet meer aan bouwen.
+
 Web-app (PWA) van Coop Vogelenzang die per artikel een bestel-advies geeft (vers, KW, AGF, acties). Draait via GitHub Pages, offline met Supabase-sync. Eigenaar: Carlo (werkt alleen vanaf zijn iPhone, spreekt Nederlands).
 
 ## Werkwijze
